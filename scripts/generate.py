@@ -92,9 +92,13 @@ def generate(core: str, version: str, sha256: str) -> str:
       resource("libghostty-vt-deps").stage(ghostty_deps)
       # Zig resolves the packages wrongly through a symlinked path.
       ghostty_deps = ghostty_deps.realpath
+      # Without an explicit app version, Ghostty reads the Git tags of the
+      # Neovim checkout around it and panics on `nightly`. libghostty-vt has
+      # its own version and does not use this one.
+      ghostty_flags = "-Dversion-string=0.0.0 --system #{ghostty_deps}"
       inreplace "cmake.deps/cmake/BuildGhostty.cmake",
                 "set(GHOSTTY_ZIG_BUILD_FLAGS -Dcpu=baseline)",
-                "set(GHOSTTY_ZIG_BUILD_FLAGS -Dcpu=baseline --system #{ghostty_deps})"
+                "set(GHOSTTY_ZIG_BUILD_FLAGS -Dcpu=baseline #{ghostty_flags})"
     end
 
     use_existing_source = build.stable? ? "ON" : "OFF"
